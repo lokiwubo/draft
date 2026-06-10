@@ -1,76 +1,61 @@
-import { Suspense } from 'react'
-import { Canvas } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
-import { EffectComposer, Bloom } from '@react-three/postprocessing'
-import { BlendFunction } from 'postprocessing'
-import EnvironmentSetup from './EnvironmentSetup'
-import DynamicLighting from './DynamicLighting'
-import RobotModel from './RobotModel'
-import GlowHalo from './GlowHalo'
-
-/** 加载时的占位 */
-function SceneFallback() {
-  return (
-    <mesh>
-      <sphereGeometry args={[0.5, 32, 32]} />
-      <meshStandardMaterial
-        color="#1a3a5c"
-        wireframe
-        transparent
-        opacity={0.4}
-      />
-    </mesh>
-  )
-}
-
+import CircleBase from '@/components/CircleBase';
+import { Grid, OrbitControls } from '@react-three/drei';
+import { Canvas } from '@react-three/fiber';
+import { Suspense, useCallback, useMemo, useRef } from 'react';
+import { AxesHelper, Scene } from 'three';
+import { HDRLoader } from 'three/examples/jsm/Addons.js';
+import DynamicLighting from './DynamicLighting';
+import GlowHalo from './GlowHalo';
+import RobotModel from './RobotModel';
 export default function Scene3D() {
-  return (
-    <Canvas
-      camera={{ position: [3, 1.5, 5], fov: 45, near: 0.1, far: 50 }}
-      gl={{
-        antialias: true,
-        alpha: false,
-        powerPreference: 'high-performance',
-        toneMapping: 3, // ACESFilmicToneMapping
-        toneMappingExposure: 1.2,
-      }}
-      style={{ width: '100%', height: '100%' }}
-    >
-      {/* 场景环境 */}
-      <EnvironmentSetup />
+    const axesHelper = useMemo(() => new AxesHelper(1), []);
+    const sceneRef = useRef<Scene>(null);
 
-      {/* 动态灯光 */}
-      <DynamicLighting />
+    const sceneMounted = useCallback(() => {
+        sceneRef.current!.environment = new HDRLoader().load('./venice_sunset_1k.hdr');
+        // sceneRef.current!.environment.mapping = EquirectangularReflectionMapping;
+    }, [sceneRef]);
 
-      {/* 机器人模型 (Suspense 处理加载) */}
-      <Suspense fallback={<SceneFallback />}>
-        <RobotModel />
-      </Suspense>
-
-      {/* 底部流动光环 */}
-      <GlowHalo radius={1.2} tubeRadius={0.04} y={-1.5} />
-
-      {/* 相机控制 */}
-      <OrbitControls
-        enableDamping
-        dampingFactor={0.08}
-        minDistance={2}
-        maxDistance={10}
-        maxPolarAngle={Math.PI * 0.7}
-        minPolarAngle={0.2}
-        target={[0, 0, 0]}
-      />
-
-      {/* 后处理 - Bloom 辉光 */}
-      <EffectComposer>
-        <Bloom
-          blendFunction={BlendFunction.ADD}
-          intensity={1.0}
-          luminanceThreshold={0.2}
-          luminanceSmoothing={0.9}
-          mipmapBlur
-        />
-      </EffectComposer>
-    </Canvas>
-  )
+    return (
+        <Canvas
+            camera={{ position: [0, 10, 10.4], fov: 42, near: 0.2, far: 50 }}
+            onCreated={({ scene }) => {
+                sceneRef.current = scene;
+                sceneMounted();
+            }}
+            style={{ width: '100%', height: '100%' }}
+        >
+            <DynamicLighting />
+            <primitive object={axesHelper} />
+            <Suspense>
+                <RobotModel />
+            </Suspense>
+            {/**圆盘底座 */}
+            <CircleBase />
+            {/**圆盘射线 */}
+            <GlowHalo />
+            <Grid
+                args={[100, 100]} // 网格大小
+                cellSize={1} // 单元格大小
+                cellThickness={0.5} // 线条粗细
+                cellColor="#a0a0ff" // 线条颜色
+                sectionSize={5} // 加粗的主网格间隔
+                sectionThickness={1}
+                sectionColor="#2080ff"
+                fadeDistance={50} // 超过这个距离，网格会开始淡出
+                fadeStrength={1.5} // 淡出强度
+                followCamera={false} // 是否跟随相机
+                infiniteGrid // 使用无限网格模式
+            />
+            <OrbitControls
+                enableDamping
+                dampingFactor={0.08}
+                minDistance={1.5}
+                maxDistance={8}
+                maxPolarAngle={Math.PI * 0.6}
+                minPolarAngle={0.15}
+                target={[0, -0.2, 0]}
+            />
+        </Canvas>
+    );
 }

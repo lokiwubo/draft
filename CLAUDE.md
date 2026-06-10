@@ -10,7 +10,7 @@
 
 ## 2. 参考视觉标准 (Visual Reference)
 **务必严格参考以下设计图进行渲染风格对齐：**
-- **图片路径**: `[项目图片](./pic.png)`
+- **效果图片**: `[效果图片](./pic.png)`
 - **机器人模型**: `[机器人地址](https://openloong-apps-dev-public.obs.cn-east-3.myhuaweicloud.com/data-collector-web-assets/robot/urdfs/A2D/A2D.urdf)`
 
 
@@ -23,6 +23,8 @@
 - **状态管理**: Zustand
 - **样式**: TailwindCSS (UI 层)
 - **工程架构**: Vite服务端使用2222端口
+- **包管理**: pnpm
+
 
 ### 核心目录结构
 src/
@@ -39,4 +41,3 @@ src/
 ## 代码质规范和页面约束
 - **性能优化**: 所有的几何体和材质必须在组件外部定义或使用 `useMemo` 缓存，避免每帧重新创建导致内存泄漏。
 - **响应式**: Canvas 必须自适应窗口大小。
-- **错误处理**: 模型加载失败时，UI 层需显示友好的错误提示，而不是让页面崩溃。

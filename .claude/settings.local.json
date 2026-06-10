@@ -5,7 +5,9 @@
       "Bash(npm create *)",
       "Bash(cp -r /d/temp-vite/temp-project/* /d/claude/)",
       "Bash(cp /d/temp-vite/temp-project/.gitignore /d/claude/)",
-      "Bash(npm install *)"
+      "Bash(npm install *)",
+      "Bash(npx tsc *)",
+      "mcp__filesystem__read_text_file"
     ]
   }
 }
