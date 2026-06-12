@@ -1,4 +1,4 @@
-import { useRobotStore } from '@/models/useRobotStore';
+import { useRobotStore } from '@/stores/useRobotStore';
 import { Fragment, useCallback, useRef } from 'react';
 import type { Swiper as SwiperType } from 'swiper';
 import { Autoplay, EffectCoverflow, Keyboard, Navigation } from 'swiper/modules';
@@ -100,11 +100,6 @@ export default function RobotCarousel() {
                                 >
                                     {robot.name}
                                 </h3>
-                                {robot.description && (
-                                    <p className="mt-0.5 truncate text-xs text-gray-500">
-                                        {robot.description}
-                                    </p>
-                                )}
                             </div>
                         </SwiperSlide>
                     ))}

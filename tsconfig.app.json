@@ -34,5 +34,5 @@
         "forceConsistentCasingInFileNames": true,
         "noUncheckedIndexedAccess": true
     },
-    "include": ["src"]
+    "include": ["src", "src/components/.tsx"]
 }

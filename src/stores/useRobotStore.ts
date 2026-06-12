@@ -1,4 +1,4 @@
-import { DEFAULT_ROBOTS, type RobotInfo } from '@/components/_shareds';
+import { type RobotInfo, DEFAULT_ROBOTS } from '@/components/shareds/robot';
 import { create } from 'zustand';
 
 type LoadingState = 'idle' | 'loading' | 'success' | 'error';

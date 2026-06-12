@@ -1,3 +1,5 @@
+import Assist from '@/components/Assist';
+import CircleBase from '@/components/CircleBase';
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
@@ -76,7 +78,7 @@ const WALL_VERT = /* glsl */ `
   }
 `;
 
-const WALL_FRAG = /* glsl */ `
+const WALL_FRAG = `
   varying vec2 vUv;
   varying vec3 vWorldPos;
   varying vec3 vNormal;
@@ -117,7 +119,7 @@ const WALL_FRAG = /* glsl */ `
 `;
 
 /** 锥形光墙: 从光环向外发散并向上渐消 */
-function LightWall() {
+function LightWallGeometry() {
     const ref = useRef<THREE.Mesh>(null);
     const uTime = useMemo(() => ({ value: 0 }), []);
 
@@ -141,7 +143,6 @@ function LightWall() {
         [uTime],
     );
 
-    // 第二层: 更宽更淡的光墙 (向外发散角度更大)
     const geo2 = useMemo(() => {
         return new THREE.CylinderGeometry(1.6, 0.7, 1.8, 80, 1, true);
     }, []);
@@ -151,28 +152,27 @@ function LightWall() {
             new THREE.ShaderMaterial({
                 uniforms: { uTime },
                 vertexShader: WALL_VERT,
-                fragmentShader: /* glsl */ `
-          varying vec2 vUv;
-          varying vec3 vWorldPos;
-          varying vec3 vNormal;
-          uniform float uTime;
+                fragmentShader: `
+                    varying vec2 vUv;
+                    varying vec3 vWorldPos;
+                    varying vec3 vNormal;
+                    uniform float uTime;
+                    void main() {
+                        float height = vUv.y;
+                        float heightFade = 1.0 - height;
+                        heightFade = pow(heightFade, 6.0);
 
-          void main() {
-            float height = vUv.y;
-            float heightFade = 1.0 - height;
-            heightFade = pow(heightFade, 6.0);
+                        float stripes = sin(vUv.x * 56.0 - uTime * 1.8) * 0.5 + 0.5;
+                        float stripes2 = cos(vUv.x * 40.0 + uTime * 1.0) * 0.5 + 0.5;
+                        float pattern = stripes * 0.5 + stripes2 * 0.5;
 
-            float stripes = sin(vUv.x * 56.0 - uTime * 1.8) * 0.5 + 0.5;
-            float stripes2 = cos(vUv.x * 40.0 + uTime * 1.0) * 0.5 + 0.5;
-            float pattern = stripes * 0.5 + stripes2 * 0.5;
+                        float alpha = heightFade * (0.12 + pattern * 0.18);
+                        alpha = clamp(alpha, 0.0, 0.5);
 
-            float alpha = heightFade * (0.12 + pattern * 0.18);
-            alpha = clamp(alpha, 0.0, 0.5);
-
-            vec3 color = mix(vec3(0.05, 0.5, 0.9), vec3(0.3, 0.15, 0.8), height * 0.6);
-            gl_FragColor = vec4(color * (0.5 + pattern * 0.5), alpha);
-          }
-        `,
+                        vec3 color = mix(vec3(0.05, 0.5, 0.9), vec3(0.3, 0.15, 0.8), height * 0.6);
+                        gl_FragColor = vec4(color * (0.5 + pattern * 0.5), alpha);
+                    }
+                `,
                 transparent: true,
                 depthWrite: false,
                 blending: THREE.AdditiveBlending,
@@ -189,15 +189,15 @@ function LightWall() {
     // 圆柱中心在高度一半，上移到 y=height/2 使底部对齐光环
     return (
         <group ref={ref} position={[0, 0.1, 0]}>
-            <mesh geometry={geo} material={mat} position={[0, 1.1, 0]} />
-            <mesh geometry={geo2} material={mat2} position={[0, 0.8, 0]} />
+            <mesh geometry={geo} material={mat} position={[0, 1.1, 0]} castShadow receiveShadow />
+            <mesh geometry={geo2} material={mat2} position={[0, 0.8, 0]} castShadow receiveShadow />
         </group>
     );
 }
 
 // ====== 主光环组件 ======
 
-export default function GlowHalo({ y = 0 }: { y?: number }) {
+export const LightWall = () => {
     const outerRef = useRef<THREE.Mesh>(null);
     const innerRef = useRef<THREE.Mesh>(null);
     const glowRef = useRef<THREE.Mesh>(null);
@@ -246,20 +246,37 @@ export default function GlowHalo({ y = 0 }: { y?: number }) {
     });
 
     return (
-        <group position={[0, y, 0]}>
+        <group>
+            <CircleBase />
             {/* 光墙 — 锥形向上发散 */}
-            <LightWall />
+            <LightWallGeometry />
+            <Assist />
             {/* 光环主体 (水平) */}
             <group rotation={[Math.PI / 2, 0, 0]}>
-                <mesh ref={outerRef} geometry={outerGeo} material={torusMat} />
-                <mesh ref={innerRef} geometry={innerGeo} material={torusMat} />
+                <mesh
+                    ref={outerRef}
+                    geometry={outerGeo}
+                    material={torusMat}
+                    castShadow
+                    receiveShadow
+                />
+                <mesh
+                    ref={innerRef}
+                    geometry={innerGeo}
+                    material={torusMat}
+                    castShadow
+                    receiveShadow
+                />
                 <mesh
                     ref={glowRef}
                     geometry={glowGeo}
                     material={glowMat}
                     position={[0, 0, -0.02]}
+                    castShadow
+                    receiveShadow
                 />
             </group>
         </group>
     );
-}
+};
+export default LightWall;

@@ -1,101 +1,102 @@
-import { isJointList, robotMaterial } from '@/components/_shareds';
 import { BASE_HEIGHT } from '@/components/constant';
-import { useRobotStore } from '@/models/useRobotStore';
-import { useFrame } from '@react-three/fiber';
-import isObject from 'lodash-es/isObject';
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { isMesh } from '@/components/shareds/helper';
+import { useURDFLoader } from '@/components/shareds/hooks';
+import { robotMaterial } from '@/components/shareds/material';
+import { DEFAULT_ROBOTS, isRobotMaterialPartNames } from '@/components/shareds/robot';
+import { useRobotStore } from '@/stores/useRobotStore';
+import { produce } from 'immer';
+import type { Object3D } from 'node_modules/@types/three';
+import { useCallback } from 'react';
 import * as THREE from 'three';
-import { LoadingManager } from 'three';
-import URDFLoader, { type URDFRobot } from 'urdf-loader';
+import type { URDFRobot } from 'urdf-loader';
 
-export const isMesh = (obj: unknown): obj is THREE.Mesh => {
-    return isObject(obj) && 'type' in obj && obj['type'] === 'Mesh';
+const findName = (child: Object3D) => {
+    let curr: Object3D | null = child;
+    while (curr) {
+        if (curr.name) {
+            return curr;
+        }
+        curr = curr.parent as Object3D | null;
+    }
+    return curr;
+};
+
+const robotModifyEvent = (robot: URDFRobot, currentIndex: number) => {
+    const currentRobot = DEFAULT_ROBOTS[currentIndex];
+    // 由于软件不同导致 URDF 坐标系和three 不一致
+    // const matrix = new THREE.Matrix4();
+    // matrix.makeRotationX(-Math.PI / 2);
+    // matrix.makeRotationZ(-Math.PI / 2);
+    // robot.applyMatrix4(matrix);
+    // robot.updateMatrixWorld(true);
+    robot.rotation.set(-Math.PI / 2, 0, -Math.PI / 2);
+    robot?.traverse((child) => {
+        if (isMesh(child) && currentRobot) {
+            // 赋予通用材质
+            child.material = currentRobot.material.default;
+        }
+        child.castShadow = true;
+        child.receiveShadow = true;
+    });
+    Object.entries(currentRobot?.material ?? {}).forEach(([materialName, materialValue]) => {
+        const material = robotMaterial[materialName as keyof typeof robotMaterial];
+        if (isRobotMaterialPartNames(materialValue)) {
+            materialValue['partNames'].forEach((partItem) => {
+                const partName = typeof partItem === 'string' ? partItem : partItem.partName;
+                robot?.getObjectByName(partName)?.children[0]?.traverse((child) => {
+                    if (isMesh(child)) {
+                        child.material =
+                            typeof partItem === 'string'
+                                ? material
+                                : produce(material.clone(), partItem.transform);
+                    }
+                });
+            });
+        }
+    });
+    robot.updateMatrixWorld(true);
+    const boxContainer = new THREE.Box3();
+    boxContainer.setFromObject(robot);
+    /**
+     * 初始化位置调整居中展示
+     * */
+    robot.position.y -= boxContainer.min.y - BASE_HEIGHT;
+    robot.position.x -= (boxContainer.min.x + boxContainer.max.x) / 2;
+    robot.position.z -= (boxContainer.min.z + boxContainer.max.z) / 2;
+    /**
+     * 根据配置调整位置
+     */
+    if (currentRobot?.rotateY) {
+        robot.rotation.y = currentRobot.rotateY!; // 旋转 Y 轴
+    }
 };
 /**
  * 加载 URDF 模型并自动对齐底部到光环位置
  * - 每次切换机器人时完全重新加载和对齐
  */
 export default function RobotModel() {
-    const [robot, setRobot] = useState<THREE.Object3D | null>(null);
-    const groupRef = useRef<THREE.Group>(null);
-    const alignRafRef = useRef(0);
-    const { currentIndex, robots, setLoadingState, setError } = useRobotStore();
+    const { currentIndex, robots } = useRobotStore();
     const currentRobot = robots[currentIndex];
-    const robotRef = useRef<URDFRobot>(null);
 
-    const handleLoaded = useCallback(() => {
-        if (robotRef.current) {
-            const newObject = new THREE.Object3D();
-            robotRef.current.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
-            robotRef.current?.traverse((child) => {
-                if (isMesh(child) && currentRobot) {
-                    // 赋予通用材质
-                    child.material = currentRobot.material.other!;
-                }
-            });
-            Object.entries(currentRobot?.material ?? {}).forEach(
-                ([materialName, materialValue]) => {
-                    const material = robotMaterial[materialName as keyof typeof robotMaterial];
-                    if (isJointList(materialValue)) {
-                        materialValue['jointNames'].forEach((jointName) => {
-                            robotRef.current?.getObjectByName(jointName)?.traverse((child) => {
-                                if (isMesh(child)) {
-                                    child.material = material;
-                                }
-                            });
-                        });
-                    }
-                },
-            );
-            robotRef.current.updateMatrixWorld(true);
-            newObject.add(robotRef.current);
-            const boxContainer = new THREE.Box3();
-            boxContainer.setFromObject(newObject);
-            //居中展示
-            newObject.position.y -= boxContainer.min.y - BASE_HEIGHT;
-            newObject.position.x -= (boxContainer.min.x + boxContainer.max.x) / 2;
-            newObject.position.z -= (boxContainer.min.z + boxContainer.max.z) / 2;
-
-            setRobot(newObject);
-            setLoadingState('success');
-        }
-    }, [currentRobot, setLoadingState]);
-
-    const loaderRef = useRef(new URDFLoader(new LoadingManager(handleLoaded))); // 用于存储 URDFLoader 实例
-
-    useLayoutEffect(() => {
-        if (!currentRobot) return;
-        // 取消上一次加载
-        cancelAnimationFrame(alignRafRef.current);
-        // 启动新一轮加载
-        setLoadingState('loading');
-        setRobot(null);
-        loaderRef.current.load(
-            currentRobot.urdfUrl,
-            (loaded) => {
-                robotRef.current = loaded;
-            },
-            undefined,
-            (err) => {
-                setError(`模型加载失败: ${err instanceof Error ? err.message : String(err)}`);
-            },
-        );
-        return () => {
-            cancelAnimationFrame(alignRafRef.current);
-        };
-    }, [currentRobot, currentIndex, setLoadingState, setError]);
+    const { r
+        obot } = useURDFLoader(currentRobot?.urdfUrl, (robot) =>
+        robotModifyEvent(robot, currentIndex),
+    ); // 用于存储 URDFLoader 实例
 
     // 整体缓慢旋转展示
-    useFrame((_, delta) => {
-        if (groupRef.current && robot) {
-            groupRef.current.rotation.y += delta * 0.15;
-        }
-    });
+    // useFrame((_, delta) => {
+    //     if (groupRef.current && robot) {
+    //         groupRef.current.rotation.y += delta * 0.15;
+    //     }
+    // });
+
+    const handleRobotClick = useCallback((e) => {
+        // 阻止事件继续向外层传递
+        e.stopPropagation();
+        const partName = findName(e.object)?.name;
+        console.log('点击了机器人的:', partName); // 方便获取关节名称
+    }, []);
 
     if (!robot) return null;
-    return (
-        <group ref={groupRef}>
-            <primitive object={robot} />
-        </group>
-    );
+    return <primitive object={robot} onClick={handleRobotClick} />;
 }
