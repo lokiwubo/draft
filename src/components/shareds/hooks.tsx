@@ -24,7 +24,7 @@ export const useURDFLoader = (url?: string, onMounted?: (robot: URDFRobot) => vo
             if (!robot) {
                 loaderRef.current.load(url, (robot) => {
                     robotRef.current = robot;
-                    cacheURDFMap.set(url, robot);
+                    cacheURDFMap.set(url, robotRef.current);
                 });
             } else {
                 robotRef.current = robot;

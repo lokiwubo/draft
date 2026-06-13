@@ -25,6 +25,10 @@ export const Assist = memo(() => {
                 followCamera={false} // 是否跟随相机
                 infiniteGrid // 使用无限网格模式
             /> */}
+            {/* <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow castShadow>
+                 <planeGeometry args={[15, 15]} />
+                 <meshStandardMaterial color="gray" />
+             </mesh> */}
 
             <OrbitControls
                 enableDamping

@@ -49,10 +49,6 @@ export default function Scene3D() {
             <Suspense fallback={null}>
                 <RobotModel />
             </Suspense>
-            <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow castShadow>
-                <planeGeometry args={[15, 15]} />
-                <meshStandardMaterial color="gray" />
-            </mesh>
             <LightWall />
             <SceneLighting />
             <Assist />

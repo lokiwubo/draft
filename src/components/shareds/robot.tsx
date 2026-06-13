@@ -1,6 +1,6 @@
 import { isJoint } from '@/components/shareds/helper';
 import { robotMaterial } from '@/components/shareds/material';
-import type { Merge } from '@/components/shareds/types';
+import type { Exclusive, Merge } from '@/components/shareds/types';
 import type { URDFRobot } from 'urdf-loader';
 
 const URDF_BASE =
@@ -45,7 +45,7 @@ const createRobotMaterialConfig = <T extends BaseMaterial>(material: T): T => {
 
 type BaseRobotAnimateConfig = {
     findPart: (robot: URDFRobot) => unknown;
-    filedKey: string; // findPart返回对象字段key
+    getInitValue: (value: unknown) => unknown; // findPart返回对象字段key
     onUpdate?: (partData: unknown, value: unknown, robot: URDFRobot) => void; // 更新回调
     timeLine: {
         start: {
@@ -70,27 +70,27 @@ export interface RobotInfo {
 const defineAnimateConfig = function <
     TConfig extends BaseRobotAnimateConfig,
     const U,
-    TKey extends keyof U,
+    const D extends string | number | undefined | null,
 >(
-    config: Merge<
-        TConfig,
+    config:Merge<
+       TConfig,
         {
             findPart: (robot: URDFRobot) => U | undefined | null;
-            filedKey: TKey & string;
-            onUpdate?: NoInfer<(partData: U, value: U[TKey], robot: URDFRobot) => void>; // 更新回调
+            getInitValue: (part: U) => D, 
+            onUpdate?: (partData: U, value: D, robot: URDFRobot) => void; // 更新回调
         }
-    >,
+    > ,
 ) {
-    return config; // 返回配置
+    return config as BaseRobotAnimateConfig
 };
 
 // 创建旋转动画
-export const createRotateYAnimation = (time: number = 2) => {
+export const createRotateYAnimation = (time = 2) => {
     return defineAnimateConfig({
         findPart: (robot: URDFRobot) => robot,
-        filedKey: 'rotateY',
-        onUpdate: (partData, value, robot) => {
-            //
+        getInitValue: (robot)=>robot.rotation.y,
+        onUpdate: (partData, value) => {
+            partData.rotation.y =Number( value ?? partData.rotation.y)
         },
         timeLine: [
             {
@@ -116,9 +116,9 @@ export const createJointAnimate = (name: string) => {
             }
             return null;
         },
-        filedKey: 'jointValue',
+        getInitValue: (join)=>join.jointValue[0],
         onUpdate: (partData, value) => {
-            partData.setJointValue(...value);
+            partData.setJointValue(Number(value!));
         },
         timeLine: [
             {

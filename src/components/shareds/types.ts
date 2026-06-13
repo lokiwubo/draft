@@ -7,3 +7,20 @@ export type Merge<TFirst extends RecordLike, TTwo extends RecordLike> = Prettify
 export type Prettify<T> = {
     [K in keyof T]: T[K];
 } & {};
+
+ export type Exclusive<
+  TItem extends RecordLike,
+  TUnion extends RecordLike = TItem,
+> = TItem extends TUnion
+  ?  GetDiffRecord<TUnion, TItem>
+  : never;
+
+export type AllKeys<T> = T extends any ? keyof T : never;
+
+export type GetDiffRecord<
+  TUnion extends RecordLike,
+  TItem extends RecordLike,
+> = TItem & {
+  [K in Exclude<AllKeys<TUnion>, AllKeys<TItem>>]?: never;
+};
+

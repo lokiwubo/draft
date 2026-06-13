@@ -33,18 +33,14 @@ export const createTween = (animates: NonNullable<RobotInfo['animate']>) => {
         const group = new Group();
         return filterNonNullish(
             animates.map((config) => {
-                const { findPart, filedKey, timeLine, onUpdate } = config;
+                const { findPart, getInitValue, timeLine, onUpdate } = config;
                 const partNode = findPart(robot);
                 if (!partNode || typeof partNode !== 'object') {
                     console.warn('findPart 没有正确返回');
                     return;
                 }
-                if (!Object.prototype.hasOwnProperty.call(partNode, filedKey)) {
-                    console.warn('filedKey 不在对象上');
-                    return;
-                }
                 /**开始时候的值 */
-                const _startValue = 0 as number;
+                const _startValue = getInitValue(partNode) as number;
                 /**结束时候的时间 */
                 const maxTime = timeLine.reduce(
                     (max, item) => Math.max(max, item.end.time ?? 0),
@@ -93,7 +89,7 @@ export const createTween = (animates: NonNullable<RobotInfo['animate']>) => {
                         value: _startValue,
                     },
                     group,
-                );
+                ).start();
                 firstKeyframe.chain(...animateFrames);
                 return firstKeyframe;
             }),

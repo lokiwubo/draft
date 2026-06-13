@@ -1,12 +1,13 @@
 import { BASE_HEIGHT } from '@/components/constant';
-import { isMesh } from '@/components/shareds/helper';
+import { createTween, isMesh } from '@/components/shareds/helper';
 import { useURDFLoader } from '@/components/shareds/hooks';
 import { robotMaterial } from '@/components/shareds/material';
-import { DEFAULT_ROBOTS, isRobotMaterialPartNames } from '@/components/shareds/robot';
+import { createJointAnimate, DEFAULT_ROBOTS, isRobotMaterialPartNames } from '@/components/shareds/robot';
 import { useRobotStore } from '@/stores/useRobotStore';
+import { useFrame } from '@react-three/fiber';
 import { produce } from 'immer';
 import type { Object3D } from 'node_modules/@types/three';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import * as THREE from 'three';
 import type { URDFRobot } from 'urdf-loader';
 
@@ -24,11 +25,6 @@ const findName = (child: Object3D) => {
 const robotModifyEvent = (robot: URDFRobot, currentIndex: number) => {
     const currentRobot = DEFAULT_ROBOTS[currentIndex];
     // 由于软件不同导致 URDF 坐标系和three 不一致
-    // const matrix = new THREE.Matrix4();
-    // matrix.makeRotationX(-Math.PI / 2);
-    // matrix.makeRotationZ(-Math.PI / 2);
-    // robot.applyMatrix4(matrix);
-    // robot.updateMatrixWorld(true);
     robot.rotation.set(-Math.PI / 2, 0, -Math.PI / 2);
     robot?.traverse((child) => {
         if (isMesh(child) && currentRobot) {
@@ -78,17 +74,20 @@ export default function RobotModel() {
     const { currentIndex, robots } = useRobotStore();
     const currentRobot = robots[currentIndex];
 
-    const { r
-        obot } = useURDFLoader(currentRobot?.urdfUrl, (robot) =>
+    const { robot, initialized } = useURDFLoader(currentRobot?.urdfUrl, (robot) =>
         robotModifyEvent(robot, currentIndex),
     ); // 用于存储 URDFLoader 实例
 
+        const animates = useMemo(()=>{
+        return robot ? createTween(currentRobot?.animate ?? [])(robot): [];
+    },[])
+
     // 整体缓慢旋转展示
-    // useFrame((_, delta) => {
-    //     if (groupRef.current && robot) {
-    //         groupRef.current.rotation.y += delta * 0.15;
-    //     }
-    // });
+    useFrame((_, _delta) => {
+        if (initialized) {
+            animates.forEach(item=>item.update())
+        }
+    });
 
     const handleRobotClick = useCallback((e) => {
         // 阻止事件继续向外层传递

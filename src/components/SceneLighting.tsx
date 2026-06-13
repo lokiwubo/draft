@@ -1,9 +1,7 @@
-import { Environment, Helper } from '@react-three/drei';
+import { Environment } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { memo, useRef } from 'react';
 import {
-    DirectionalLightHelper,
-    PointLightHelper,
     type DirectionalLight,
     type PointLight,
 } from 'three';
@@ -29,28 +27,28 @@ export const SceneLighting = memo(() => {
     });
     return (
         <>
-            <ambientLight intensity={5} color="#a4b9ce" />
+            <ambientLight intensity={1} color="#a4b9ce" />
             <Environment files="/hdr/venice_sunset_1k.hdr" />
             <directionalLight
                 ref={directionalRef}
-                position={[0, 1, 0]}
-                intensity={1}
+                position={[1, 3, 0]}
+                intensity={3}
                 color="#fffdf5"
                 castShadow
                 shadow-mapSize-width={1024}
                 shadow-mapSize-height={1024}
-                shadow-bias={0.001}
-                shadow-normalBias={0.001}
+                shadow-camera-near={0.1}          
+                shadow-camera-far={50}  
             >
-                <Helper type={DirectionalLightHelper} args={[0.5, 'red']}></Helper>
+                {/* <Helper type={DirectionalLightHelper} args={[0.5, 'red']}></Helper> */}
             </directionalLight>
 
             {/* 背部补充光 — 从后方打向机器人 */}
             <pointLight ref={redPointRef} position={[0, 1, -2.5]} intensity={3} color="#f17676">
-                <Helper type={PointLightHelper} args={[0.5, 'red']}></Helper>
+                {/* <Helper type={PointLightHelper} args={[0.5, 'red']}></Helper> */}
             </pointLight>
             <pointLight ref={bluePointRef} position={[0, 1, 2.5]} intensity={3} color="#87e3ff">
-                <Helper type={PointLightHelper} args={[0.5, 'blue']}></Helper>
+                {/* <Helper type={PointLightHelper} args={[0.5, 'blue']}></Helper> */}
             </pointLight>
         </>
     );
