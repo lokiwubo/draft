@@ -7,7 +7,7 @@ import { useRobotStore } from '@/stores/useRobotStore';
 import { useFrame } from '@react-three/fiber';
 import { produce } from 'immer';
 import type { Object3D } from 'node_modules/@types/three';
-import { useCallback, useMemo } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 import * as THREE from 'three';
 import type { URDFRobot } from 'urdf-loader';
 
@@ -70,7 +70,7 @@ const robotModifyEvent = (robot: URDFRobot, currentIndex: number) => {
  * 加载 URDF 模型并自动对齐底部到光环位置
  * - 每次切换机器人时完全重新加载和对齐
  */
-export default function RobotModel() {
+export default memo( function RobotModel() {
     const { currentIndex, robots } = useRobotStore();
     const currentRobot = robots[currentIndex];
 
@@ -80,7 +80,7 @@ export default function RobotModel() {
 
         const animates = useMemo(()=>{
         return robot ? createTween(currentRobot?.animate ?? [])(robot): [];
-    },[])
+    },[currentRobot,robot])
 
     // 整体缓慢旋转展示
     useFrame((_, _delta) => {
@@ -98,4 +98,4 @@ export default function RobotModel() {
 
     if (!robot) return null;
     return <primitive object={robot} onClick={handleRobotClick} />;
-}
+})

@@ -90,17 +90,17 @@ export const createRotateYAnimation = (time = 2) => {
         findPart: (robot: URDFRobot) => robot,
         getInitValue: (robot)=>robot.rotation.y,
         onUpdate: (partData, value) => {
-            partData.rotation.y =Number( value ?? partData.rotation.y)
+            partData.rotation.z =Number( value ?? partData.rotation.z)
         },
         timeLine: [
             {
                 start: {
                     time: 0,
-                    value: 0,
+                    value: 'INIT_VALUE',
                 },
                 end: {
                     time: time,
-                    value: 360,
+                    value: Math.PI*2,
                 },
             },
         ],
@@ -151,7 +151,7 @@ export const DEFAULT_ROBOTS: RobotInfo[] = [
     {
         id: 'a2d',
         name: 'A2D 机器人',
-        urdfUrl: `/urdf/A2D/A2D.urdf`,
+        urdfUrl:  `${URDF_BASE}/A2D/A2D.urdf`,
         material: createRobotMaterialConfig({
             default: robotMaterial['grayMetalPlastic'],
             blackPlastic: {
@@ -163,7 +163,7 @@ export const DEFAULT_ROBOTS: RobotInfo[] = [
     {
         id: 'GR2',
         name: 'GR2',
-        urdfUrl: `/urdf/GR2/GR2.urdf`,
+        urdfUrl:  `${URDF_BASE}/GR2/GR2.urdf`,
         material: createRobotMaterialConfig({
             default: robotMaterial['grayMetalPlastic'],
             blackPlastic: {

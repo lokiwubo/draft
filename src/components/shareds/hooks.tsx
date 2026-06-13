@@ -20,6 +20,7 @@ export const useURDFLoader = (url?: string, onMounted?: (robot: URDFRobot) => vo
     useEffect(() => {
         setInitialized(false);
         if (url) {
+
             const robot = cacheURDFMap.get(url);
             if (!robot) {
                 loaderRef.current.load(url, (robot) => {

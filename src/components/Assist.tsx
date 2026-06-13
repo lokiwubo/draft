@@ -3,12 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { memo } from 'react';
 import { Vector3 } from 'three';
 export const Assist = memo(() => {
-    const { camera } = useThree();
-    useFrame(() => {
-        if (camera) {
-            camera.lookAt(new Vector3(0, 0.9, 0));
-        }
-    });
+
     return (
         <group>
             {/* <primitive object={axesHelper} /> */}
@@ -30,14 +25,14 @@ export const Assist = memo(() => {
                  <meshStandardMaterial color="gray" />
              </mesh> */}
 
-            <OrbitControls
+            {/* <OrbitControls
                 enableDamping
                 dampingFactor={0.08}
                 minDistance={1.5}
                 maxDistance={8}
                 maxPolarAngle={Math.PI * 0.6}
                 minPolarAngle={0.15}
-            />
+            /> */}
         </group>
     );
 });

@@ -59,40 +59,39 @@ export const createTween = (animates: NonNullable<RobotInfo['animate']>) => {
                                     : _startValue;
                             const endValue =
                                 typeof item.end.value === 'number' ? item.end.value : _startValue;
-                            const duration = (item.end.time ?? maxTime) - item.start.time;
+                            const duration = ((item.end.time ?? maxTime) - item.start.time) * 1000;
                             const draftValue = { value: startValue };
                             // 直接执行动画
-                            const draft = new Tween(draftValue);
+                            const draft = new Tween(draftValue, group);
                             draft
                                 .to({ value: endValue }, duration)
                                 .easing()
                                 .onUpdate(() => {
                                     onUpdate?.(partNode, draftValue.value, robot); // 更新动画值
-                                    // 更新动画值
                                 });
                             return draft;
                         };
-                        // 动画执行耗时
+                        // 动画执行耗时（delay 单位统一用毫秒）
                         if (index == 0) {
-                            return createCureTween().delay(item.start.time);
+                            return createCureTween().delay(item.start.time * 1000);
                         } else {
                             if (preItem) {
                                 return createCureTween().delay(
-                                    (preItem!.end.time ?? item.start.time) - item.start.time,
+                                    ((preItem!.end.time ?? item.start.time) - item.start.time) * 1000,
                                 );
                             }
                         }
                     }),
                 );
+                // 将所有需要 update 的 tween 加入 group 统一管理
                 const firstKeyframe = new Tween(
-                    {
-                        value: _startValue,
-                    },
+                    { value: _startValue },
                     group,
                 ).start();
                 firstKeyframe.chain(...animateFrames);
-                return firstKeyframe;
+                // 返回全部 tween（包括 chained），确保每个都能被 update
+                return [firstKeyframe, ...animateFrames];
             }),
-        );
+        ).flat();
     };
 };
