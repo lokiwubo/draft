@@ -1,5 +1,5 @@
 import { memo } from 'react';
-// const target = [0, 1, 0]; // 目标位置
+// const target = [0, 1, 0] as [x: number, y: number, z: number]; // 目标位置
 export const Assist = memo(() => {
     return (
         <group>
@@ -21,8 +21,8 @@ export const Assist = memo(() => {
                  <planeGeometry args={[15, 15]} />
                  <meshStandardMaterial color="gray" />
              </mesh> */}
-
-            {/* <OrbitControls
+            {/* 
+            <OrbitControls
                 enableDamping
                 dampingFactor={0.08}
                 minDistance={1.5}

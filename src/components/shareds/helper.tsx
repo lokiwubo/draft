@@ -2,7 +2,7 @@ import type { RobotInfo, TimeLineValue } from '@/components/shareds/robot';
 import { Group, Tween } from '@tweenjs/tween.js';
 import { isObject } from 'lodash-es';
 import type { Mesh } from 'three';
-import type { URDFJoint, URDFRobot } from 'urdf-loader';
+import type { URDFJoint } from 'urdf-loader';
 
 export const isMesh = (obj: unknown): obj is Mesh => {
     return isObject(obj) && 'type' in obj && obj['type'] === 'Mesh';
@@ -29,7 +29,8 @@ export const createTween = (animateUnion: NonNullable<RobotInfo['animate']>) => 
     /**
      * @param {object}
      */
-    return (robot: URDFRobot) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return (robot: any) => {
         const group = new Group();
         /** 记录每条动画链的最后一个 tween，用于 onComplete 回调 */
         const tweensList: Tween<{ value: number }>[] = [];

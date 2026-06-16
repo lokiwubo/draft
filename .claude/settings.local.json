@@ -9,7 +9,9 @@
       "Bash(npx tsc *)",
       "mcp__filesystem__read_text_file",
       "Bash(npx vite *)",
-      "Bash(echo \"EXIT_CODE=$?\")"
+      "Bash(echo \"EXIT_CODE=$?\")",
+      "Bash(file public/OPENLOONG-DWheel.png)",
+      "Bash(identify public/OPENLOONG-DWheel.png)"
     ]
   }
 }

@@ -62,6 +62,7 @@ export const robotMaterial = {
         color: 0x6a5f00,
         reflectivity: 0.5,
     }),
+    // 图片
     imageMaterial: new MeshBasicMaterial({
         transparent: true,
     }),

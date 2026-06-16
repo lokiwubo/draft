@@ -97,11 +97,11 @@ type BaseRobotInfo = {
     animate?: BaseRobotAnimateConfig[] | ((object: any) => BaseRobotAnimateConfig[]);
 };
 
-type UrdfRobot = BaseRobotInfo & {
+export type UrdfRobot = BaseRobotInfo & {
     urdfUrl: string;
 };
 
-type ImageRobot = BaseRobotInfo & {
+export type ImageRobot = BaseRobotInfo & {
     imageUrl: string;
 };
 export type RobotInfo = Exclusive<UrdfRobot | ImageRobot>;
@@ -181,7 +181,35 @@ export const createJointAnimate = (name: string, timeLine: BaseRobotAnimateConfi
     });
 };
 
+// 创建图片动画
+export const createImageAnimation = (time = 2) => {
+    return defineAnimateConfig({
+        findPartNode: (robot) => robot,
+        getInitValue: () => 0,
+        timeLine: [
+            {
+                start: {
+                    time: 0,
+                    value: 'INIT_VALUE',
+                },
+                end: {
+                    time: time,
+                    value: 'INIT_VALUE',
+                },
+            },
+        ],
+    });
+};
 export const DEFAULT_ROBOTS: RobotInfo[] = [
+    {
+        id: 'PIKA',
+        name: 'PIKA',
+        imageUrl: `/OPENLOONG-DWheel.png`,
+        material: createRobotMaterialConfig({
+            default: robotMaterial['imageMaterial'],
+        }),
+        animate: [createImageAnimation()],
+    },
     {
         id: 'g1',
         name: 'G1 机器人',
@@ -285,15 +313,6 @@ export const DEFAULT_ROBOTS: RobotInfo[] = [
                     'right_end_effector_link',
                 ],
             },
-        }),
-        animate: [createRotateYAnimation()],
-    },
-    {
-        id: 'PIKA',
-        name: 'PIKA',
-        imageUrl: `/OPENLOONG-DWheel.png`,
-        material: createRobotMaterialConfig({
-            default: robotMaterial['grayMetalPlastic'],
         }),
         animate: [createRotateYAnimation()],
     },
