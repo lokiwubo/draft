@@ -2,10 +2,11 @@ import Assist from '@/components/Assist';
 import LightWall from '@/components/LightWall';
 import SceneLighting from '@/components/SceneLighting';
 import { Canvas, type RenderProps } from '@react-three/fiber';
-import { Suspense, useMemo, type CSSProperties } from 'react';
+import { Suspense, useCallback, useMemo, type CSSProperties } from 'react';
 import { SRGBColorSpace, Vector3 } from 'three';
 import RobotModel from './RobotModel';
 
+const v3 = new Vector3(0, 1, 0);
 export default function Scene3D() {
     const canvasParameters = useMemo(
         () =>
@@ -21,7 +22,6 @@ export default function Scene3D() {
                     fov: 32,
                     near: 0.1,
                     far: 1000,
-                    lookAt:()=>new Vector3(0, 1, 0)
                 },
                 style: { width: '100%', height: '100%' },
             }) satisfies RenderProps<HTMLCanvasElement> & {
@@ -30,21 +30,21 @@ export default function Scene3D() {
         [],
     );
 
-    // const handleCreated: NonNullable<RenderProps<HTMLCanvasElement>['onCreated']> = useCallback(
-    //     (state) => {
-    //         const { camera } = state;
-    //         requestAnimationFrame(() => {
-    //             camera.lookAt(new Vector3(0, 0.9, 0));
-    //         });
-    //     },
-    //     [],
-    // );
+    const handleCreated: NonNullable<RenderProps<HTMLCanvasElement>['onCreated']> = useCallback(
+        (state) => {
+            const { camera } = state;
+            requestAnimationFrame(() => {
+                camera.lookAt(v3);
+            });
+        },
+        [],
+    );
     return (
         <Canvas
             gl={canvasParameters.gl}
             camera={canvasParameters.camera}
             style={canvasParameters.style}
-            // onCreated={handleCreated}
+            onCreated={handleCreated}
         >
             <Suspense fallback={null}>
                 <RobotModel />

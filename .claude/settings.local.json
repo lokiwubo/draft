@@ -7,7 +7,9 @@
       "Bash(cp /d/temp-vite/temp-project/.gitignore /d/claude/)",
       "Bash(npm install *)",
       "Bash(npx tsc *)",
-      "mcp__filesystem__read_text_file"
+      "mcp__filesystem__read_text_file",
+      "Bash(npx vite *)",
+      "Bash(echo \"EXIT_CODE=$?\")"
     ]
   }
 }

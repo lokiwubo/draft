@@ -1,5 +1,6 @@
 import Assist from '@/components/Assist';
 import CircleBase from '@/components/CircleBase';
+import FloatingLights from '@/components/FloatingLights';
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
@@ -248,6 +249,7 @@ export const LightWall = () => {
     return (
         <group>
             <CircleBase />
+            <FloatingLights />
             {/* 光墙 — 锥形向上发散 */}
             <LightWallGeometry />
             <Assist />

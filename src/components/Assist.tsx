@@ -1,9 +1,6 @@
-import { OrbitControls } from '@react-three/drei';
-import { useFrame, useThree } from '@react-three/fiber';
 import { memo } from 'react';
-import { Vector3 } from 'three';
+// const target = [0, 1, 0]; // 目标位置
 export const Assist = memo(() => {
-
     return (
         <group>
             {/* <primitive object={axesHelper} /> */}
@@ -32,6 +29,7 @@ export const Assist = memo(() => {
                 maxDistance={8}
                 maxPolarAngle={Math.PI * 0.6}
                 minPolarAngle={0.15}
+                target={target}
             /> */}
         </group>
     );

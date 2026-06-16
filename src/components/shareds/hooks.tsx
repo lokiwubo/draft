@@ -5,9 +5,11 @@ import URDFLoader, { type URDFRobot } from 'urdf-loader';
 export const cacheURDFMap = new Map<string, URDFRobot>();
 
 export const useURDFLoader = (url?: string, onMounted?: (robot: URDFRobot) => void) => {
+    const onMountedRef = useRef(onMounted);
     const robotRef = useRef<URDFRobot>(null);
     const [initialized, setInitialized] = useState(false);
-    const onMountedRef = useRef(onMounted);
+    const [robotUrl, setRobotUrl] = useState(url);
+
     onMountedRef.current = onMounted;
 
     const handleLoaded = useCallback(() => {
@@ -19,26 +21,30 @@ export const useURDFLoader = (url?: string, onMounted?: (robot: URDFRobot) => vo
 
     useEffect(() => {
         setInitialized(false);
-        if (url) {
+        setRobotUrl(url);
+        robotRef.current = null;
+    }, [url]);
 
-            const robot = cacheURDFMap.get(url);
-            if (!robot) {
-                loaderRef.current.load(url, (robot) => {
+    useEffect(() => {
+        if (robotUrl) {
+            const cached = cacheURDFMap.get(robotUrl);
+            if (!cached) {
+                loaderRef.current.load(robotUrl, (robot) => {
                     robotRef.current = robot;
-                    cacheURDFMap.set(url, robotRef.current);
+                    cacheURDFMap.set(robotUrl, robot);
                 });
             } else {
-                robotRef.current = robot;
+                robotRef.current = cached;
                 setInitialized(true);
             }
         }
-    }, [url]);
+    }, [robotUrl]);
 
     return useMemo(() => {
         return {
-            url,
+            url: robotUrl,
             initialized,
-            robot: initialized && url ? robotRef.current : null,
+            robot: robotRef.current,
         };
-    }, [initialized, url]);
+    }, [initialized, robotUrl]);
 };

@@ -1,10 +1,7 @@
 import { Environment } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { memo, useRef } from 'react';
-import {
-    type DirectionalLight,
-    type PointLight,
-} from 'three';
+import { type DirectionalLight, type PointLight } from 'three';
 
 export const SceneLighting = memo(() => {
     const directionalRef = useRef<DirectionalLight>(null);
@@ -37,8 +34,8 @@ export const SceneLighting = memo(() => {
                 castShadow
                 shadow-mapSize-width={1024}
                 shadow-mapSize-height={1024}
-                shadow-camera-near={0.1}          
-                shadow-camera-far={50}  
+                shadow-camera-near={0.1}
+                shadow-camera-far={50}
             >
                 {/* <Helper type={DirectionalLightHelper} args={[0.5, 'red']}></Helper> */}
             </directionalLight>

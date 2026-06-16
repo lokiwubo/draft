@@ -34,6 +34,7 @@ export const CircleBase = memo(function CircleBase() {
                 material={[
                     robotMaterial.blueCircleSideBaseMaterial,
                     robotMaterial.blueBaseMaterial,
+                    robotMaterial.blueCircleSideBaseMaterial,
                 ]}
                 receiveShadow
                 castShadow
